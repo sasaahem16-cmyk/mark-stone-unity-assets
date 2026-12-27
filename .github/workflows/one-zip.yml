@@ -1,0 +1,18 @@
+name: one-zip
+on:
+  push:
+    paths: ['.github/workflows/one-zip.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh release download ASSETS-1 -R "$GITHUB_REPOSITORY" -p 'MarkStone-Assets-FULL-*.zip'
+          mkdir all
+          for f in MarkStone-Assets-FULL-*.zip; do unzip -oq "$f" -d all; done
+          (cd all && zip -qr ../MarkStone-Assets-FULL.zip .)
+          gh release upload ASSETS-1 MarkStone-Assets-FULL.zip -R "$GITHUB_REPOSITORY" --clobber
